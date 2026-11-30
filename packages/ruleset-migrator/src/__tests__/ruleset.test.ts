@@ -52,7 +52,7 @@ describe('migrator', () => {
             format,
             fs: vol as any,
           }),
-          { parser: 'babel', plugins: [parserEstree, parserBabel] },
+          { parser: 'babel', plugins: [parserEstree, parserBabel], trailingComma: 'es5' },
         ),
       ).toEqual(await vol.promises.readFile(path.join(dir, `output${ext}`), 'utf8'));
     });
