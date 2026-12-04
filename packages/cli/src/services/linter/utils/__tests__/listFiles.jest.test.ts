@@ -44,8 +44,8 @@ describe('listFiles CLI util with real files', () => {
     ]);
   });
 
-  it('mixes files and globs and lists each file once', async () => {
-    expect(await listFiles(['spec(1).json', 'plain.json', 'plain.*'], true)).toEqual([
+  it.each([true, false])('lists each matching file once (ignoreUnmatchedGlobs: %s)', async ignoreUnmatchedGlobs => {
+    expect(await listFiles(['spec(1).json', 'plain.json', 'plain.*'], ignoreUnmatchedGlobs)).toEqual([
       [normalize(join(dir, 'plain.json')), normalize(join(dir, 'spec(1).json'))],
       [],
     ]);
