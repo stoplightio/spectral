@@ -1,6 +1,6 @@
 import { createResolveHttp, resolveFile } from '@stoplight/json-ref-readers';
 import { Resolver } from '@stoplight/json-ref-resolver';
-import type { IGraphNodeData } from '@stoplight/json-ref-resolver/types';
+import type { IGraphNodeData, IRefTransformer } from '@stoplight/json-ref-resolver/types';
 import type { Agent } from 'http';
 import { DEFAULT_REQUEST_OPTIONS } from '@stoplight/spectral-runtime';
 import { DepGraph } from 'dependency-graph';
@@ -27,7 +27,7 @@ export function createHttpAndFileResolver(opts?: IHttpAndFileResolverOptions): R
       http: { resolve: resolveHttp },
       file: { resolve: resolveFile },
     },
-    transformRef({ ref }) {
+    transformRef({ ref }: IRefTransformer): IRefTransformer['ref'] {
       if (ref?.path() !== '') {
         return ref;
       }
