@@ -27,5 +27,20 @@ export function createHttpAndFileResolver(opts?: IHttpAndFileResolverOptions): R
       http: { resolve: resolveHttp },
       file: { resolve: resolveFile },
     },
+    transformRef({ ref }) {
+      if (ref?.path() !== '') {
+        return ref;
+      }
+
+      const fragment = ref.fragment();
+      if (!fragment.startsWith('/')) {
+        return ref;
+      }
+
+      // The resolver indexes local paths with literal braces, as in /users/{id}.
+      // Use the same graph key for a reference with URI-encoded template braces.
+      const pointer = fragment.replace(/%7b/gi, '{').replace(/%7d/gi, '}');
+      return pointer === fragment ? ref : ref.clone().fragment(pointer);
+    },
   });
 }
