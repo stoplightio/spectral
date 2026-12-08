@@ -281,7 +281,7 @@ describe('arazzoDocumentSchema', () => {
       'property must be equal to one of the allowed values: "goto". Did you mean "goto"?',
     );
   });
-});
+
   test('should fail when step parameter "in" property is "body"', () => {
     const invalidParameterDocument = {
       arazzo: '1.0.0',
@@ -302,11 +302,13 @@ describe('arazzoDocumentSchema', () => {
     };
 
     const results = runSchema(invalidParameterDocument);
+    if (!Array.isArray(results)) {
+      throw new Error('Expected validation results to be an array');
+    }
+
     const enumError = results.find(result => result.message.includes('"in" property'));
     expect(enumError).toBeDefined();
-    expect(enumError?.message).toContain(
-      'allowed values: "path", "query", "header", "cookie"',
-    );
+    expect(enumError?.message).toContain('allowed values: "path", "query", "header", "cookie"');
     expect(enumError?.message).not.toContain('"body"');
   });
 
@@ -330,8 +332,7 @@ describe('arazzoDocumentSchema', () => {
 
     const results = runSchema(invalidParameterDocument);
     expect(results).toHaveLength(1);
-    expect(results[0].message).toContain(
-      'allowed values: "path", "query", "header", "cookie"',
-    );
+    expect(results[0].message).toContain('allowed values: "path", "query", "header", "cookie"');
     expect(results[0].message).not.toContain('"body"');
   });
+});
