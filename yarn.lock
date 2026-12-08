@@ -3730,7 +3730,7 @@ __metadata:
     json-schema-traverse: ^1.0.0
     leven: 3.1.0
     lodash: ^4.18.1
-    terser: ^5.46.0
+    terser: ^5.51.3
     tslib: ^2.8.1
   languageName: unknown
   linkType: soft
@@ -14582,9 +14582,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"terser@npm:^5.46.0":
-  version: 5.51.2
-  resolution: "terser@npm:5.51.2"
+"terser@npm:^5.51.3":
+  version: 5.51.3
+  resolution: "terser@npm:5.51.3"
   dependencies:
     "@jridgewell/source-map": ^0.3.3
     acorn: ^8.15.0
@@ -14592,7 +14592,7 @@ __metadata:
     source-map-support: ~0.5.20
   bin:
     terser: bin/terser
-  checksum: 1d3c6b2aa6e5d346d2e4af978eafc5dd955f1544d1e7c57cf11c8d1101bd30cd532a817b47fde1cb272f3993472ddb64d9d983782d80584404bc01fb7a77880d
+  checksum: 761154f1f06fbef22750cbb50fb7e75726e632e8c43d7a1a7bbf356348cc5d0dc147618ed49e74255df47586e80ee7d7b26f130e4af4bbd8bcaffa375d3bc56c
   languageName: node
   linkType: hard
 
