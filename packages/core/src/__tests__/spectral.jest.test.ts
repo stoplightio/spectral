@@ -296,4 +296,39 @@ describe('Spectral', () => {
       }),
     ]);
   });
+
+  test.each([
+    ['openapi', 'other'],
+    ['other', 'openapi'],
+  ])('given %s.yaml first, should keep $refs in example values of OpenAPI 3.x root documents', async (...names) => {
+    const spectral = new Spectral();
+    spectral.setRuleset({ rules: {} });
+    const resolved: Record<string, any> = {};
+    for (const name of names) {
+      const documentUri = normalize(path.join(__dirname, `./__fixtures__/gh-1310/${name}.yaml`));
+      const result = await spectral.runWithResolved(
+        new Document(fs.readFileSync(documentUri, 'utf8'), Parsers.Yaml, documentUri),
+      );
+      expect(result.results).toEqual([]);
+      resolved[name] = result.resolved;
+    }
+
+    const name = { type: 'string' };
+    expect(resolved.openapi.paths['/pets'].get.responses['200'].content['application/json']).toEqual({
+      schema: { properties: { example: name }, example: { name: { $ref: '#/components/schemas/Name' } } },
+      example: { $ref: '#/does/not/exist' },
+      examples: {
+        literal: { value: { $ref: '#/components/schemas/Name' } },
+        byRef: { value: { $ref: '#/components/schemas/Name' } },
+      },
+    });
+    // other documents, including the ones an OpenAPI document refers to, are resolved as before
+    expect(resolved.openapi.components.schemas.Shared).toEqual({ example: name });
+    expect(resolved.other).toEqual({
+      openapi: 'internal',
+      shared: { example: name },
+      pet: { properties: { example: name }, example: { name } },
+      components: { schemas: { Pet: { example: name }, Name: name } },
+    });
+  });
 });
