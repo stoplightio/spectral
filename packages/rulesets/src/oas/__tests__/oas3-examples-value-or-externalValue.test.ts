@@ -261,4 +261,66 @@ testRule('oas3-examples-value-or-externalValue', [
       },
     ],
   },
+
+  {
+    name: 'unresolvable $ref examples are not reported (invalid-ref reports them)',
+    document: {
+      openapi: '3.0.0',
+      paths: {
+        '/path': {
+          get: {
+            parameters: [
+              {
+                name: 'q',
+                in: 'query',
+                examples: { broken: { $ref: '#/components/examples/missing' } },
+              },
+            ],
+            responses: {
+              200: {
+                headers: {
+                  'x-header': {
+                    examples: { broken: { $ref: '#/components/examples/missing' } },
+                  },
+                },
+                content: {
+                  'application/json': {
+                    examples: {
+                      broken: { $ref: '#/components/examples/missing' },
+                      invalid: { value: 'value', externalValue: 'external-value' },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      components: {
+        examples: {
+          valid: { value: 'value' },
+          broken: { $ref: '#/components/examples/missing' },
+        },
+        parameters: {
+          p: {
+            name: 'p',
+            in: 'query',
+            examples: { broken: { $ref: '#/components/examples/missing' } },
+          },
+        },
+        headers: {
+          h: {
+            examples: { broken: { $ref: '#/components/examples/missing' } },
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        message: 'Examples must have either "value" or "externalValue" field.',
+        path: ['paths', '/path', 'get', 'responses', '200', 'content', 'application/json', 'examples', 'invalid'],
+        severity: DiagnosticSeverity.Warning,
+      },
+    ],
+  },
 ]);
