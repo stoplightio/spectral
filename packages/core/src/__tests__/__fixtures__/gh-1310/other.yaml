@@ -1,0 +1,12 @@
+openapi: internal
+shared:
+  $ref: './shared.yaml#/Shared'
+pet:
+  $ref: './openapi.yaml#/components/schemas/Pet'
+components:
+  schemas:
+    Pet:
+      example:
+        $ref: '#/components/schemas/Name'
+    Name:
+      type: string
