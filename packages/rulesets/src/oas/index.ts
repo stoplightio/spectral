@@ -69,11 +69,11 @@ const ruleset = {
         {
           formats: [oas3_1, oas3_2],
           given: [
-            // Still check for type: 'array'
-            '$..[?(@ && @.type=="array")]',
+            // Still check for type: 'array'; prefixItems (tuples) is allowed instead of items
+            '$..[?(@ && @.type=="array" && !@.prefixItems)]',
 
             // also check for type: ['array', ...]
-            '$..[?(@ && @.type && @.type.constructor.name === "Array" && @.type.includes("array"))]',
+            '$..[?(@ && @.type && @.type.constructor.name === "Array" && @.type.includes("array") && !@.prefixItems)]',
           ],
         },
       ],
