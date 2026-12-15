@@ -39,7 +39,35 @@ jobs:
     - name: Build
       run: yarn build
     - name: Release
-      run: yarn release
+      shell: bash
+      run: |
+        set -o pipefail
+        if [ "$DRY_RUN" = "true" ]; then
+          echo "::notice::Dry-run mode: nothing will be published, tagged or pushed"
+          yarn release --dry-run 2>&1 | tee release.log
+          {
+            echo "## Release dry-run"
+            echo
+            echo "Nothing was published, tagged or pushed. Packages that would be released:"
+            echo
+            # Lines look like: [semantic-release] [<package>] › ℹ  The next release version is <version>
+            VERSIONS=$(sed -nE 's/.*\[([^]]+)\][^[]*next release version is ([^ ]+).*/| \1 | \2 |/p' release.log | sort -u)
+            if [ -n "$VERSIONS" ]; then
+              echo "| Package | Next version |"
+              echo "|---|---|"
+              echo "$VERSIONS"
+            else
+              echo "_No packages would be released, or the log format was not recognised. Relevant log lines:_"
+              echo
+              echo '```'
+              grep -E "next release version|no relevant changes|not configured to publish|Skip" release.log || echo "(none)"
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+        else
+          yarn release
+        fi
       env:
+        DRY_RUN: ${{ inputs.dry-run }}
         NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         GH_TOKEN: ${{ secrets.GH_TOKEN }}
