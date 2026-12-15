@@ -754,6 +754,37 @@ testRule('oas3-schema', [
     },
     errors: [],
   },
+
+  {
+    name: 'oas3.1: link object with server',
+    document: {
+      openapi: '3.1.0',
+      info: {
+        title: 'Link Object may have a server',
+        version: '1.0.0',
+      },
+      paths: {
+        '/users': {
+          get: {
+            responses: {
+              '200': {
+                description: 'OK',
+                links: {
+                  getUser: {
+                    operationId: 'getUser',
+                    server: {
+                      url: 'https://api.example.com',
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
   {
     name: 'oas3.1: document with external references',
     document: {
