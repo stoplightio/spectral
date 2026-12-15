@@ -598,12 +598,12 @@ const ruleset = {
       recommended: true,
       formats: [oas3],
       given: [
-        '$.components.examples[*]',
-        '$.paths[*][*]..content[*].examples[*]',
-        '$.paths[*][*]..parameters[*].examples[*]',
-        '$.components.parameters[*].examples[*]',
-        '$.paths[*][*]..headers[*].examples[*]',
-        '$.components.headers[*].examples[*]',
+        '$.components.examples[?(@ && !@.$ref)]',
+        '$.paths[*][*]..content[*].examples[?(@ && !@.$ref)]',
+        '$.paths[*][*]..parameters[*].examples[?(@ && !@.$ref)]',
+        '$.components.parameters[*].examples[?(@ && !@.$ref)]',
+        '$.paths[*][*]..headers[*].examples[?(@ && !@.$ref)]',
+        '$.components.headers[*].examples[?(@ && !@.$ref)]',
       ],
       then: {
         function: xor,
