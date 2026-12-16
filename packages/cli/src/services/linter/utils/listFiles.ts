@@ -78,5 +78,5 @@ export async function listFiles(patterns: string[], ignoreUnmatchedGlobs: boolea
     );
   }
 
-  return [[...urls, ...filesFound].sort(compareString), fileSearchWithoutResult]; // let's normalize OS paths produced by fast-glob to have consistent paths across all platforms
+  return [[...urls, ...new Set(filesFound)].sort(compareString), fileSearchWithoutResult];
 }
