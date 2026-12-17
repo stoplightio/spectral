@@ -528,6 +528,61 @@ testRule('path-params', [
   },
 
   {
+    name: 'No error if path parameter name contains a dot',
+    document: {
+      openapi: '3.0.3',
+      paths: {
+        '/pets/{pet.id}': {
+          get: {
+            parameters: [
+              {
+                name: 'pet.id',
+                in: 'path',
+                required: true,
+              },
+            ],
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+
+  {
+    name: 'Error if paths differing only in a dotted parameter name are functionally equivalent',
+    document: {
+      openapi: '3.0.3',
+      paths: {
+        '/pets/{pet.id}': {
+          parameters: [
+            {
+              name: 'pet.id',
+              in: 'path',
+              required: true,
+            },
+          ],
+        },
+        '/pets/{pet.name}': {
+          parameters: [
+            {
+              name: 'pet.name',
+              in: 'path',
+              required: true,
+            },
+          ],
+        },
+      },
+    },
+    errors: [
+      {
+        message: 'Paths "/pets/{pet.id}" and "/pets/{pet.name}" must not be equivalent.',
+        path: ['paths', '/pets/{pet.name}'],
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+
+  {
     name: 'No error with multiple path parameters together',
     document: {
       openapi: '3.0.3',
