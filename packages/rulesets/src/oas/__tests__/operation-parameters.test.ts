@@ -214,4 +214,54 @@ testRule('operation-parameters', [
       },
     ],
   },
+  ...['constructor', 'toString', '__proto__', 'hasOwnProperty'].map(location => ({
+    name: `Only report duplicates for parameters with in: ${location}`,
+    document: {
+      swagger: '2.0',
+      paths: {
+        '/foo': {
+          get: {
+            parameters: [
+              { in: 'body', name: 'body' },
+              { in: location, name: 'foo' },
+            ],
+          },
+          put: {
+            parameters: [
+              { in: location, name: 'foo' },
+              { in: location, name: 'foo' },
+            ],
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        message: 'A parameter in this operation already exposes the same combination of "name" and "in" values.',
+        path: ['paths', '/foo', 'put', 'parameters', '1'],
+        severity: DiagnosticSeverity.Warning,
+      },
+    ],
+  })),
+
+  ...[null, '', 0, false, undefined].map(location => ({
+    name:
+      location === undefined
+        ? 'No error if a parameter has no in field'
+        : `No error if in: ${JSON.stringify(location)}`,
+    document: {
+      swagger: '2.0',
+      paths: {
+        '/foo': {
+          get: {
+            parameters: [
+              { in: 'body', name: 'body' },
+              location === undefined ? { name: 'foo' } : { in: location, name: 'foo' },
+            ],
+          },
+        },
+      },
+    },
+    errors: [],
+  })),
 ]);
