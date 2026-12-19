@@ -1200,6 +1200,45 @@ responses:: !!foo
   });
 
   describe('runWithResolved', () => {
+    test('follows response references through a percent-encoded path template in either order', async () => {
+      spectral.setRuleset({
+        rules: {
+          'response-description': {
+            given: '$.paths[*][*].responses[*]',
+            then: { field: 'description', function: truthy },
+          },
+        },
+      });
+
+      const alias = {
+        get: { responses: { 200: { $ref: '#/paths/~1users~1%7Bid%7D/get/responses/200' } } },
+      };
+      const target = {
+        get: { responses: { 200: { $ref: '#/components/responses/User' } } },
+      };
+      const response = { description: 'A user' };
+
+      for (const paths of [
+        { '/me': alias, '/users/{id}': target },
+        { '/users/{id}': target, '/me': alias },
+      ]) {
+        const document = {
+          openapi: '3.1.0',
+          info: { title: 'Example', version: '1.0.0' },
+          paths,
+          components: { responses: { User: response } },
+        };
+        const { resolved, results } = await spectral.runWithResolved(
+          new Document(JSON.stringify(document), Parsers.Json, '/tmp/openapi.json'),
+        );
+
+        expect(resolved).toMatchObject({
+          paths: { '/me': { get: { responses: { 200: response } } } },
+        });
+        expect(results).toEqual([]);
+      }
+    });
+
     test('should include both resolved and validation results', async () => {
       const document = JSON.stringify({
         info: null,
