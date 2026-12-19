@@ -1,0 +1,35 @@
+openapi: 3.0.3
+paths:
+  /pets:
+    get:
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+              example:
+                $ref: '#/does/not/exist'
+              examples:
+                literal:
+                  value:
+                    $ref: '#/components/schemas/Name'
+                byRef:
+                  $ref: '#/components/examples/Pet'
+components:
+  schemas:
+    Pet:
+      properties:
+        example:
+          $ref: '#/components/schemas/Name'
+      example:
+        name:
+          $ref: '#/components/schemas/Name'
+    Name:
+      type: string
+    Shared:
+      $ref: './shared.yaml#/Shared'
+  examples:
+    Pet:
+      value:
+        $ref: '#/components/schemas/Name'
