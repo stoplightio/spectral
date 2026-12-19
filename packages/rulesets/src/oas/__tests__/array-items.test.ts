@@ -231,4 +231,49 @@ testRule('array-items', [
       },
     ],
   },
+
+  {
+    name: 'prefixItems is accepted instead of items in oas3.1 and oas3.2 documents',
+    document: {
+      openapi: '3.1.0',
+      components: {
+        schemas: {
+          Tuple: {
+            type: 'array',
+            prefixItems: [{ type: 'string' }, { type: 'integer' }],
+            minItems: 2,
+            maxItems: 2,
+          },
+          TupleTypeList: {
+            type: ['array', 'null'],
+            prefixItems: [{ type: 'string' }],
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+
+  {
+    name: 'prefixItems does not satisfy the items requirement in an oas3.0 document',
+    document: {
+      openapi: '3.0.3',
+      components: {
+        schemas: {
+          Tuple: {
+            type: 'array',
+            prefixItems: [{ type: 'string' }],
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        code: 'array-items',
+        message: 'Schemas with "type: array", require a sibling "items" field',
+        path: ['components', 'schemas', 'Tuple'],
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
 ]);
