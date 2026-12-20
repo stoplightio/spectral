@@ -69,6 +69,15 @@ describe('Core Functions / Alphabetical', () => {
       ]);
     });
 
+    it('given a string placed before a numeric string, should return an error message', async () => {
+      expect(await runAlphabetical(['b', '1'])).toEqual([
+        {
+          message: '"b" must be placed after "1"',
+          path: ['0'],
+        },
+      ]);
+    });
+
     it('given an array of objects should return an error', async () => {
       expect(await runAlphabetical([{ a: '10' }, { b: '1' }])).toEqual([
         {

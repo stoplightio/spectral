@@ -10,7 +10,7 @@ export type Options = {
 } | null;
 
 const compare = (a: unknown, b: unknown): number => {
-  if ((typeof a === 'number' || Number.isNaN(Number(a))) && (typeof b === 'number' || !Number.isNaN(Number(b)))) {
+  if ((typeof a === 'number' || !Number.isNaN(Number(a))) && (typeof b === 'number' || !Number.isNaN(Number(b)))) {
     return Math.min(1, Math.max(-1, Number(a) - Number(b)));
   }
 
