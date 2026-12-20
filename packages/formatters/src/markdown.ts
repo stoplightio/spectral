@@ -5,6 +5,9 @@ import { groupBySource } from './utils';
 import markdownEscape from 'markdown-escape';
 import { getRuleDocumentationUrl } from './utils/getDocumentationUrl';
 
+// markdown-escape leaves pipes alone, which would end the table cell
+const escapeCell = (value: string): string => markdownEscape(value).replace(/\|/g, '\\|');
+
 export const markdown: Formatter = (results, _options, ctx?: FormatterContext) => {
   const groupedResults = groupBySource(results);
 
@@ -19,12 +22,12 @@ export const markdown: Formatter = (results, _options, ctx?: FormatterContext) =
           ruleDocumentationUrl != null
             ? `[${result.code.toString()}](${ruleDocumentationUrl})`
             : result.code.toString();
-        const escapedPath = markdownEscape(printPath(result.path, PrintStyle.Dot));
-        const escapedMessage = markdownEscape(result.message);
+        const escapedPath = escapeCell(printPath(result.path, PrintStyle.Dot));
+        const escapedMessage = escapeCell(result.message);
         const severityString = DiagnosticSeverity[result.severity];
         const start = `${result.range.start.line}:${result.range.start.character}`;
         const end = `${result.range.end.line}:${result.range.end.character}`;
-        const escapedSource = markdownEscape(source);
+        const escapedSource = escapeCell(source);
         lines.push([codeWithOptionalLink, escapedPath, escapedMessage, severityString, start, end, escapedSource]);
       }
     }
