@@ -20,4 +20,27 @@ describe('Teamcity formatter', () => {
 ##teamcity[inspectionType category='openapi' id='operation-description' name='operation-description' description='information -- Operation \`description\` must be present and non-empty string.']
 ##teamcity[inspection typeId='operation-description' file='/home/Stoplight/spectral/src/__tests__/__fixtures__/petstore.oas3.json' line='86' message='information -- Operation \`description\` must be present and non-empty string.']`);
   });
+
+  test('should escape the file path', () => {
+    const result = teamcity(
+      [
+        {
+          code: 'info-contact',
+          message: 'Info object must have "contact" object.',
+          path: ['info'],
+          severity: DiagnosticSeverity.Warning,
+          source: "/home/o'neil/api/[v1]/openapi.yaml",
+          range: {
+            start: { line: 2, character: 2 },
+            end: { line: 4, character: 3 },
+          },
+        },
+      ],
+      { failSeverity: DiagnosticSeverity.Error },
+    );
+
+    expect(result).toContain(
+      "##teamcity[inspection typeId='info-contact' file='/home/o|'neil/api/|[v1|]/openapi.yaml' line='3' message='warning -- Info object must have \"contact\" object.']",
+    );
+  });
 });

@@ -32,7 +32,7 @@ function inspection(result: IRuleResult & { source: string }): string {
   const severity = getSeverityName(result.severity);
   const message = escapeString(result.message);
   const line = result.range.start.line + 1;
-  return `##teamcity[inspection typeId='${code}' file='${result.source}' line='${line}' message='${severity} -- ${message}']`;
+  return `##teamcity[inspection typeId='${code}' file='${escapeString(result.source)}' line='${line}' message='${severity} -- ${message}']`;
 }
 
 function renderResults(results: IRuleResult[]): string {
