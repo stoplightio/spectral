@@ -134,4 +134,29 @@ describe('Markdown formatter', () => {
     expect(md).toContain('operation-tags');
     expect(md.match(/Warning/g)).toHaveLength(2);
   });
+
+  test('should escape pipes in table cells', () => {
+    const md = markdown(
+      [
+        {
+          code: 'path-casing',
+          message: '"/Pets" must match the pattern "^(/[a-z]+|/)$"',
+          path: ['paths', '/Pets|Dogs'],
+          severity: DiagnosticSeverity.Error,
+          source: 'api|v1.yaml',
+          range: {
+            start: { line: 1, character: 0 },
+            end: { line: 1, character: 5 },
+          },
+        },
+      ],
+      { failSeverity: DiagnosticSeverity.Error },
+    );
+
+    const row = md.split('\n')[2];
+    expect(row).toContain(String.raw`"^\(\/\[a-z\]+\|\/\)$"`);
+    expect(row).toContain(String.raw`paths.\/Pets\|Dogs`);
+    expect(row).toContain(String.raw`api\|v1.yaml`);
+    expect(row.replace(/\\\|/g, '').match(/\|/g)).toHaveLength(8);
+  });
 });
