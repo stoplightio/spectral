@@ -53,7 +53,7 @@ export default createRulesetFunction<unknown[], null>(
         list.push(fingerprint);
       }
 
-      if (typeof param.in === 'string' && param.in in count) {
+      if (typeof param.in === 'string' && Object.prototype.hasOwnProperty.call(count, param.in)) {
         count[param.in].push(index);
       }
     }
