@@ -16,9 +16,13 @@ jobs:
   release:
     runs-on: ubuntu-latest
     container:
-      image: node:lts
+      image: node:24
     needs:
     - run-tests
+    permissions:
+      contents: read
+      # Required for npm trusted publishing (OIDC)
+      id-token: write
     steps:
     - name: Checkout code
       uses: actions/checkout@v5.0.1
@@ -32,10 +36,9 @@ jobs:
         git config --global user.email "github-actions[bot]@users.noreply.github.com"
     - name: Cached dependencies
       uses: "./.github/actions/cached-dependencies"
-    - name: Set up NPM auth
-      run: echo "//registry.npmjs.org/:_authToken=$NPM_TOKEN" >> .npmrc
-      env:
-        NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+    - name: Upgrade npm for trusted publishing
+      # Trusted publishing (OIDC) requires npm >= 11.5.1
+      run: npm install -g npm@^11.5.1
     - name: Build
       run: yarn build
     - name: Release
@@ -69,5 +72,4 @@ jobs:
         fi
       env:
         DRY_RUN: ${{ inputs.dry-run }}
-        NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         GH_TOKEN: ${{ secrets.GH_TOKEN }}
