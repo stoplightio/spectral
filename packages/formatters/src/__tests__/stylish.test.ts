@@ -35,4 +35,25 @@ describe('Stylish formatter', () => {
    'information',
  )}  operation-description   Operation \`description\` must be present and non-empty string.            paths./pets/{petId}.get`);
   });
+
+  test.each([
+    ['numbers', '0 1 2 3 4 5'],
+    ['max-items-10', '20 items found'],
+  ])('given %s rule, should print numbers separated by whitespace as they are', (code, message) => {
+    const result = stylish(
+      [
+        {
+          source: 'document.yaml',
+          code,
+          message,
+          path: ['info'],
+          severity: DiagnosticSeverity.Error,
+          range: { start: { line: 1, character: 5 }, end: { line: 1, character: 10 } },
+        },
+      ],
+      { failSeverity: DiagnosticSeverity.Error },
+    );
+
+    expect(result).toContain(` 2:6  ${chalk.red('error')}  ${code}  ${message}  info`);
+  });
 });
