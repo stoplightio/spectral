@@ -45,18 +45,19 @@ export const junit: Formatter = (results, { failSeverity }) => {
   const groupedResults = groupBySource(results);
 
   for (const [source, validationResults] of Object.entries(groupedResults)) {
-    const classname = source.replace(new RegExp(`${escapeRegExp(extname(source))}$`), '');
+    const name = xmlEscape(source);
+    const classname = xmlEscape(source.replace(new RegExp(`${escapeRegExp(extname(source))}$`), ''));
 
     if (validationResults.length > 0) {
       const filteredValidationResults = validationResults.filter(
         result => Number(result.severity) <= Number(failSeverity),
       );
 
-      output += `<testsuite package="org.spectral" time="0" tests="${filteredValidationResults.length}" errors="0" failures="${filteredValidationResults.length}" name="${source}">\n`;
+      output += `<testsuite package="org.spectral" time="0" tests="${filteredValidationResults.length}" errors="0" failures="${filteredValidationResults.length}" name="${name}">\n`;
 
       for (const result of filteredValidationResults) {
         const path = printPath(result.path, PrintStyle.EscapedPointer);
-        output += `<testcase time="0" name="org.spectral.${result.code ?? 'unknown'}${
+        output += `<testcase time="0" name="org.spectral.${xmlEscape(String(result.code ?? 'unknown'))}${
           path.length > 0 ? `(${xmlEscape(path)})` : ''
         }" classname="${classname}">`;
         output += `<failure message="${xmlEscape(result.message)}">`;
@@ -74,8 +75,8 @@ export const junit: Formatter = (results, { failSeverity }) => {
 
       output += '</testsuite>\n';
     } else {
-      output += `<testsuite package="org.spectral" time="0" tests="1" errors="0" name="${source}">\n`;
-      output += `<testcase time="0" name="${source}" classname="${classname}" />\n`;
+      output += `<testsuite package="org.spectral" time="0" tests="1" errors="0" name="${name}">\n`;
+      output += `<testcase time="0" name="${name}" classname="${classname}" />\n`;
       output += '</testsuite>\n';
     }
   }
