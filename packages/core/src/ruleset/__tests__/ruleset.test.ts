@@ -1075,6 +1075,47 @@ describe('Ruleset', () => {
 `);
       });
 
+      describe('given different rulesets in extends', () => {
+        const rule = { given: '$', then: { function: truthy } };
+        const base = { rules: { 'base-rule': rule } };
+        const strict = { rules: { 'strict-rule': rule } };
+
+        const getRules = (definition: RulesetDefinition, source: string): Record<string, boolean> =>
+          Object.fromEntries(
+            Object.values(
+              new Ruleset(definition, { source: path.join(cwd, 'ruleset') }).fromSource(path.join(cwd, source)).rules,
+            ).map(rule => [rule.name, rule.enabled]),
+          );
+
+        it('should keep the extends of the ruleset when an override has its own', () => {
+          const ruleset = { extends: [base], overrides: [{ files: ['*.json'], extends: [strict] }] };
+
+          expect(getRules(ruleset, 'document.yaml')).toEqual({ 'base-rule': true });
+          expect(getRules(ruleset, 'document.json')).toEqual({ 'base-rule': true, 'strict-rule': true });
+        });
+
+        it('should let the ruleset modify a rule it extends when an override only has extends', () => {
+          const ruleset: RulesetDefinition = {
+            extends: base,
+            rules: { 'base-rule': 'off' },
+            overrides: [{ files: ['*.json'], extends: strict }],
+          };
+
+          expect(getRules(ruleset, 'document.json')).toEqual({ 'base-rule': false, 'strict-rule': true });
+        });
+
+        it('should merge the extends of all matching overrides', () => {
+          const ruleset = {
+            overrides: [
+              { files: ['**/*.json'], extends: [base] },
+              { files: ['v2/**/*.json'], extends: [strict] },
+            ],
+          };
+
+          expect(getRules(ruleset, 'v2/document.json')).toEqual({ 'base-rule': true, 'strict-rule': true });
+        });
+      });
+
       describe('error handling', () => {
         it('given document with no source, should throw an error', async () => {
           const ruleset = await loadRuleset(import('./__fixtures__/overrides/hierarchy'), path.join(cwd, 'hierarchy'));

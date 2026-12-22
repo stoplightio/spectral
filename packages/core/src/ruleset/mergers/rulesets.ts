@@ -25,13 +25,13 @@ export function mergeRulesets(left: MergeableRuleset, right: MergeableRuleset, i
     ...right,
   };
 
-  if ('extends' in ruleset && 'extends' in ruleset) {
-    const rightExtensions = getExtensions(ruleset.extends);
+  if ('extends' in left && 'extends' in right) {
+    const rightExtensions = getExtensions(right.extends);
     (ruleset as Omit<RulesetDefinition, 'extends'> & { extends: RulesetExtendsDefinition }).extends = [
-      ...(Array.isArray(ruleset.extends) ? ruleset.extends : [ruleset.extends]).filter(
+      ...(Array.isArray(left.extends) ? left.extends : [left.extends]).filter(
         ext => !rightExtensions.includes(getExtension(ext)),
       ),
-      ...(Array.isArray(ruleset.extends) ? ruleset.extends : [ruleset.extends]),
+      ...(Array.isArray(right.extends) ? right.extends : [right.extends]),
     ];
   }
 
