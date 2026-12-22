@@ -86,4 +86,13 @@ describe('Code climate formatter', () => {
       }),
     ]);
   });
+
+  test('should give each issue of the same rule and path its own fingerprint', () => {
+    const issues = [results[0], { ...results[0], message: 'a second problem' }];
+    const output = JSON.parse(codeClimate(issues, { failSeverity: DiagnosticSeverity.Error })) as {
+      fingerprint: string;
+    }[];
+    const base = '__tests__/fixtures/petstore.oas2.yaml:paths./pets.get.description:operation-description';
+    expect(output.map(issue => issue.fingerprint)).toEqual([base, `${base}:a second problem`]);
+  });
 });
