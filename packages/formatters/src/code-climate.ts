@@ -39,9 +39,15 @@ const severityMap: Record<DiagnosticSeverity, CodeClimateIssueSeverity> = {
 };
 
 export const codeClimate: Formatter = results => {
+  // GitLab shows findings with the same fingerprint as one finding
+  const fingerprints = new Set<string>();
   const outputJson: CodeClimateIssue[] = results.map(result => {
     const relPath = relative(process.cwd(), result.source ?? '').replace(/\\/g, '/');
-    const fingerprint = `${relPath}:${result.path.join('.')}:${result.code}`;
+    let fingerprint = `${relPath}:${result.path.join('.')}:${result.code}`;
+    if (fingerprints.has(fingerprint)) {
+      fingerprint += `:${result.message}`;
+    }
+    fingerprints.add(fingerprint);
     return {
       type: 'issue' as const,
       check_name: result.code.toString(),
