@@ -221,4 +221,16 @@ describe('JUnit formatter', () => {
       },
     });
   });
+
+  test('escapes the source path and the rule code in attributes', async () => {
+    const source = '/home/R&D/<"api">/openapi.yaml';
+    const result = await parse(
+      junit([{ ...mixedErrors[0], source, code: 'name & "description"' }], { failSeverity: DiagnosticSeverity.Hint }),
+    );
+    expect(result.testsuites.testsuite[0].$.name).toEqual(source);
+    expect(result.testsuites.testsuite[0].testcase[0].$).toMatchObject({
+      classname: '/home/R&D/<"api">/openapi',
+      name: expect.stringContaining('org.spectral.name & "description"('),
+    });
+  });
 });
