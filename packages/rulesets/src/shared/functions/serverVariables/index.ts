@@ -15,7 +15,7 @@ type Input = {
       enum?: string[];
       default?: string;
       description?: string;
-      examples?: string;
+      examples?: string[];
       [key: string]: unknown; // ^x-
     }
   >;
@@ -53,7 +53,10 @@ export default createRulesetFunction<Input, Options>(
                 type: 'string',
               },
               examples: {
-                type: 'string',
+                type: 'array',
+                items: {
+                  type: 'string',
+                },
               },
             },
             patternProperties: {
