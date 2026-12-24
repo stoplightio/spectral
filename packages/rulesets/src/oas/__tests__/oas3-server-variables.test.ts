@@ -349,4 +349,23 @@ testRule('oas3-server-variables', [
       },
     ],
   },
+
+  {
+    name: 'server variable holding an IPv6 literal produces a valid url',
+    document: {
+      openapi: '3.1.0',
+      servers: [
+        {
+          url: 'https://{host}/api/v1',
+          variables: {
+            host: {
+              default: '[fe80::dcad:beff:fe00:0001]',
+            },
+          },
+        },
+      ],
+      paths: {},
+    },
+    errors: [],
+  },
 ]);

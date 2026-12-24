@@ -23,7 +23,12 @@ function* _applyUrlVariables(url: string, i: number, variables: readonly Applica
 }
 
 function toApplicableVariable([name, values]: Variable): ApplicableVariable {
-  return [toReplaceRegExp(name), values.map(encodeURI)];
+  return [toReplaceRegExp(name), values.map(encodeValue)];
+}
+
+// encodeURI escapes "[" and "]", which have to stay as they are around IPv6 literals
+function encodeValue(value: string): string {
+  return encodeURI(value).replace(/%5B/g, '[').replace(/%5D/g, ']');
 }
 
 function toReplaceRegExp(name: string): RegExp {

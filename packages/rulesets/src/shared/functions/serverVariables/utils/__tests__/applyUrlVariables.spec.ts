@@ -19,4 +19,10 @@ describe('applyUrlVariables', () => {
       'https://prod.stoplight.io:443',
     ]);
   });
+
+  test('should keep the brackets of IPv6 literals', () => {
+    const result = [...applyUrlVariables('https://{host}/api', [['host', ['[fe80::1]', '[::1]:8080', '%5B x']]])];
+
+    expect(result).toStrictEqual(['https://[fe80::1]/api', 'https://[::1]:8080/api', 'https://%255B%20x/api']);
+  });
 });
