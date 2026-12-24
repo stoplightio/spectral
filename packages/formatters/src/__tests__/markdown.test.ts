@@ -108,10 +108,10 @@ const context = {
 const expectedMd = String.raw`
 | Code                                                                   | Path                         | Message                                      | Severity | Start | End  | Source                                              |
 | ---------------------------------------------------------------------- | ---------------------------- | -------------------------------------------- | -------- | ----- | ---- | --------------------------------------------------- |
-| [operation-description](https://rule-documentation-url.com)            | paths.\/pets.get.description | paths.\/pets.get.description is not truthy   | Error    | 1:0   | 10:1 | .\/src\/\_\_tests\_\_\/fixtures\/petstore.oas2.yaml |
-| [operation-tags](https://ruleset-documentation-url.com#operation-tags) | paths.\/pets.get.tags        | paths.\/pets.get.tags is not truthy          | Warning  | 11:0  | 20:1 | .\/src\/\_\_tests\_\_\/fixtures\/petstore.oas2.yaml |
-| rule-from-other-ruleset                                                | paths                        | i should not have any documentation url link | Warning  | 21:0  | 30:1 | .\/src\/\_\_tests\_\_\/fixtures\/petstore.oas2.yaml |
-| invalid-ref                                                            | paths                        | i should not have any documentation url link | Error    | 21:0  | 30:1 | .\/src\/\_\_tests\_\_\/fixtures\/petstore.oas2.yaml |
+| [operation-description](https://rule-documentation-url.com)            | paths.\/pets.get.description | paths.\/pets.get.description is not truthy   | Error    | 2:1   | 11:2 | .\/src\/\_\_tests\_\_\/fixtures\/petstore.oas2.yaml |
+| [operation-tags](https://ruleset-documentation-url.com#operation-tags) | paths.\/pets.get.tags        | paths.\/pets.get.tags is not truthy          | Warning  | 12:1  | 21:2 | .\/src\/\_\_tests\_\_\/fixtures\/petstore.oas2.yaml |
+| rule-from-other-ruleset                                                | paths                        | i should not have any documentation url link | Warning  | 22:1  | 31:2 | .\/src\/\_\_tests\_\_\/fixtures\/petstore.oas2.yaml |
+| invalid-ref                                                            | paths                        | i should not have any documentation url link | Error    | 22:1  | 31:2 | .\/src\/\_\_tests\_\_\/fixtures\/petstore.oas2.yaml |
 `;
 
 describe('Markdown formatter', () => {
