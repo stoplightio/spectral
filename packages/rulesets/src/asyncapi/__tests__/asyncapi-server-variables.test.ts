@@ -20,6 +20,31 @@ testRule('asyncapi-server-variables', [
   },
 
   {
+    name: 'valid case with every Server Variable Object field',
+    document: {
+      asyncapi: '2.0.0',
+      servers: {
+        production: {
+          url: '{sub}.stoplight.io:{port}',
+          protocol: 'https',
+          variables: {
+            sub: {
+              description: 'Tenant subdomain',
+              default: 'acme',
+              examples: ['acme', 'globex'],
+            },
+            port: {
+              enum: ['443', '8443'],
+              default: '443',
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+
+  {
     name: 'server has not defined definition for one of the url variables',
     document: {
       asyncapi: '2.0.0',
