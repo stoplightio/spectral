@@ -22,8 +22,8 @@ export const markdown: Formatter = (results, _options, ctx?: FormatterContext) =
         const escapedPath = markdownEscape(printPath(result.path, PrintStyle.Dot));
         const escapedMessage = markdownEscape(result.message);
         const severityString = DiagnosticSeverity[result.severity];
-        const start = `${result.range.start.line}:${result.range.start.character}`;
-        const end = `${result.range.end.line}:${result.range.end.character}`;
+        const start = `${result.range.start.line + 1}:${result.range.start.character + 1}`;
+        const end = `${result.range.end.line + 1}:${result.range.end.character + 1}`;
         const escapedSource = markdownEscape(source);
         lines.push([codeWithOptionalLink, escapedPath, escapedMessage, severityString, start, end, escapedSource]);
       }
