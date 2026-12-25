@@ -1,6 +1,7 @@
 import type { JSONSchema6 as JSONSchema } from 'json-schema';
 import schema from '../schema';
-import { RulesetValidationError } from '@stoplight/spectral-core';
+import { Document, RulesetValidationError } from '@stoplight/spectral-core';
+import * as Parsers from '@stoplight/spectral-parsers';
 import testFunction from './__helpers__/tester';
 import '@stoplight/spectral-test-utils/matchers';
 import AggregateError = require('es-aggregate-error');
@@ -372,6 +373,63 @@ describe('Core Functions / Schema', () => {
       });
 
       expect(results).toHaveLength(0);
+    });
+  });
+
+  describe('when schema defines multipleOf', () => {
+    it.each([
+      [73.91, 0.01],
+      [19.99, 0.01],
+      [-19.99, 0.01],
+      [0.3, 0.1],
+      [487991.741, 0.001],
+      [3e-7, 1e-7],
+      [1e308, 0.5],
+      [0, 0.01],
+      [10, 2],
+      [4208.900000000001, 0.1], // 42089 * 0.1, not a multiple as written, but Ajv has always accepted it
+    ])('accepts %d as a multiple of %d', async (value, multipleOf) => {
+      expect(await runSchema(value, { schema: { type: 'number', multipleOf } })).toEqual([]);
+    });
+
+    it.each([
+      [0.015, 0.01],
+      [-0.25, 0.1],
+      [1.0000001, 1],
+      [487991.7415, 0.001],
+      [1e-20, 1],
+      [1e308, 0.123456789],
+      [2251799813685249, 2],
+      [1e22, 3],
+    ])('rejects %d as a multiple of %d', async (value, multipleOf) => {
+      expect(await runSchema(value, { schema: { type: 'number', multipleOf } })).toEqual([
+        { message: `Number must be multiple of ${multipleOf}`, path: [] },
+      ]);
+    });
+
+    it('rejects infinite numbers', async () => {
+      const input = new Document('.inf', Parsers.Yaml);
+
+      expect(await runSchema(input, { schema: { type: 'number', multipleOf: 0.01 } })).toEqual([
+        { message: 'Number must be multiple of 0.01', path: [] },
+      ]);
+    });
+
+    it.each(['draft4', 'draft6', 'draft7', 'draft2019-09', 'draft2020-12'])('handles decimals in %s', async dialect => {
+      const schema = { type: 'number', multipleOf: 0.01 };
+
+      expect(await runSchema(19.99, { schema, dialect })).toEqual([]);
+      expect(await runSchema(19.995, { schema, dialect })).toHaveLength(1);
+    });
+
+    it('reports multipleOf before format when all errors are requested', async () => {
+      const schema = { type: 'number', maximum: 1, multipleOf: 2, format: 'int32' };
+
+      expect(await runSchema(2147483649, { schema, allErrors: true })).toEqual([
+        { message: 'Number must be <= 1', path: [] },
+        { message: 'Number must be multiple of 2', path: [] },
+        { message: 'Number must match format "int32"', path: [] },
+      ]);
     });
   });
 

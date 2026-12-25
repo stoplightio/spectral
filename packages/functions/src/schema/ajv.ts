@@ -5,6 +5,7 @@ import Ajv2020 from 'ajv/dist/2020';
 import AjvDraft4 from 'ajv-draft-04';
 import addFormats from 'ajv-formats';
 import ajvErrors from 'ajv-errors';
+import multipleOf from 'ajv/dist/vocabularies/validation/multipleOf';
 import * as draft6MetaSchema from 'ajv/dist/refs/json-schema-draft-06.json';
 import * as draft4MetaSchema from './draft4.json';
 
@@ -25,6 +26,31 @@ const logger = {
   error: console.error,
 };
 
+// 19.99 -> ['1999', -2]
+function toDecimal(value: number): [digits: string, exponent: number] {
+  const [mantissa, exponent] = value.toExponential().split('e');
+  const [integer, fraction = ''] = mantissa.split('.');
+  return [integer + fraction, Number(exponent) - fraction.length];
+}
+
+function isMultipleOf(divisor: number, value: number): boolean {
+  // Ajv's own check, kept so that everything it accepts still passes, e.g. 42089 * 0.1 for 0.1.
+  // On its own it rejects valid decimals, because 19.99 / 0.01 is 1998.9999999999998
+  const quotient = value / divisor;
+  if (quotient === parseInt(String(quotient))) return true;
+
+  // zero divisor, or a number that is not finite
+  if (Number.isNaN(value % divisor)) return false;
+
+  // compare the numbers as they are written, scaled to integers
+  const [valueDigits, valueExponent] = toDecimal(value);
+  const [divisorDigits, divisorExponent] = toDecimal(divisor);
+  const exponent = Math.min(valueExponent, divisorExponent);
+  const scaledValue = BigInt(valueDigits + '0'.repeat(valueExponent - exponent));
+  const scaledDivisor = BigInt(divisorDigits + '0'.repeat(divisorExponent - exponent));
+  return scaledValue % scaledDivisor === BigInt(0);
+}
+
 function createAjvInstance(Ajv: typeof AjvCore, allErrors: boolean): AjvCore {
   const ajv = new Ajv({
     allErrors,
@@ -34,6 +60,15 @@ function createAjvInstance(Ajv: typeof AjvCore, allErrors: boolean): AjvCore {
     allowUnionTypes: true,
     logger,
     unicodeRegExp: false,
+  });
+  ajv.removeKeyword('multipleOf');
+  ajv.addKeyword({
+    keyword: 'multipleOf',
+    type: 'number',
+    schemaType: 'number',
+    before: 'format', // the built-in keyword runs before format, so errors keep their order
+    error: multipleOf.error,
+    validate: isMultipleOf,
   });
   addFormats(ajv);
   if (allErrors) {
