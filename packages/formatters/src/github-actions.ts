@@ -1,4 +1,5 @@
 import { relative } from '@stoplight/path';
+import { printPath, PrintStyle } from '@stoplight/spectral-runtime';
 import { DiagnosticSeverity, Dictionary } from '@stoplight/types';
 import { Formatter, FormatterContext } from './types';
 import { getRuleDocumentationUrl } from './utils/getDocumentationUrl';
@@ -18,6 +19,11 @@ type OutputParams = {
   line?: number;
   endLine?: number;
 };
+
+// see: https://github.com/actions/toolkit/blob/main/packages/core/src/command.ts
+function escapeData(value: string): string {
+  return value.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+}
 
 export const githubActions: Formatter = (results, _options, ctx?: FormatterContext) => {
   return results
@@ -42,13 +48,16 @@ export const githubActions: Formatter = (results, _options, ctx?: FormatterConte
       // FIXME: Use replaceAll instead after removing Node.js 14 support.
       const message = result.message.replace(/\n/g, '%0A');
 
+      const path = escapeData(printPath(result.path, PrintStyle.Dot));
+      const pathMessage = path.length > 0 ? `%0APath: ${path}` : '';
+
       // Resolve the documentation URL from rule or ruleset,
       // and omit the documentation message entirely if
       // no documentation URL was found
       const documentationUrl = getRuleDocumentationUrl(result.code, ctx);
       const documentationUrlMessage = documentationUrl ? `%0ADocumentation: ${documentationUrl}` : '';
 
-      return `::${OUTPUT_TYPES[result.severity]} ${paramsString}::${message}${documentationUrlMessage}`;
+      return `::${OUTPUT_TYPES[result.severity]} ${paramsString}::${message}${pathMessage}${documentationUrlMessage}`;
     })
     .join('\n');
 };

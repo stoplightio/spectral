@@ -92,9 +92,25 @@ const context = {
 describe('GitHub Actions formatter', () => {
   test('should be formatted correctly', () => {
     expect(githubActions(results, { failSeverity: DiagnosticSeverity.Error }, context).split('\n')).toEqual([
-      '::warning title=operation-description,file=__tests__/fixtures/petstore.oas2.yaml,col=9,endColumn=61,line=61,endLine=72::paths./pets.get.description is not truthy%0AMessage can have%0Amultiple lines',
-      '::warning title=operation-tags,file=__tests__/fixtures/petstore.oas2.yaml,col=9,endColumn=61,line=61,endLine=72::paths./pets.get.tags is not truthy%0ADocumentation: https://ruleset-documentation-url.com#operation-tags',
-      '::warning title=operation-summary,file=__tests__/fixtures/petstore.oas2.yaml,col=9,endColumn=61,line=61,endLine=72::paths./pets.get.summary is too long%0ADocumentation: https://rule-documentation-url.com',
+      '::warning title=operation-description,file=__tests__/fixtures/petstore.oas2.yaml,col=9,endColumn=61,line=61,endLine=72::paths./pets.get.description is not truthy%0AMessage can have%0Amultiple lines%0APath: paths./pets.get.description',
+      '::warning title=operation-tags,file=__tests__/fixtures/petstore.oas2.yaml,col=9,endColumn=61,line=61,endLine=72::paths./pets.get.tags is not truthy%0APath: paths./pets.get.tags%0ADocumentation: https://ruleset-documentation-url.com#operation-tags',
+      '::warning title=operation-summary,file=__tests__/fixtures/petstore.oas2.yaml,col=9,endColumn=61,line=61,endLine=72::paths./pets.get.summary is too long%0APath: paths./pets.get.summary%0ADocumentation: https://rule-documentation-url.com',
     ]);
+  });
+
+  test('should omit the path when the result concerns the whole document', () => {
+    expect(githubActions([{ ...results[1], path: [] }], { failSeverity: DiagnosticSeverity.Error })).toEqual(
+      '::warning title=operation-tags,file=__tests__/fixtures/petstore.oas2.yaml,col=9,endColumn=61,line=61,endLine=72::paths./pets.get.tags is not truthy',
+    );
+  });
+
+  test('should escape special characters in the path', () => {
+    expect(
+      githubActions([{ ...results[1], path: ['paths', '/50%0A\r\noff', 'get'] }], {
+        failSeverity: DiagnosticSeverity.Error,
+      }),
+    ).toEqual(
+      "::warning title=operation-tags,file=__tests__/fixtures/petstore.oas2.yaml,col=9,endColumn=61,line=61,endLine=72::paths./pets.get.tags is not truthy%0APath: paths['/50%250A%0D%0Aoff'].get",
+    );
   });
 });
