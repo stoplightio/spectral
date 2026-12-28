@@ -103,20 +103,44 @@ function* getMediaValidationItems(
 
       for (const exampleKey of Object.keys(value)) {
         const exampleValue = value[exampleKey];
-        if (oasVersion === 3 && keyed && (!isObject(exampleValue) || 'externalValue' in exampleValue)) {
-          // should be covered by oas3-examples-value-or-externalValue
+
+        if (oasVersion === 3 && keyed) {
+          if (!isObject(exampleValue)) {
+            // should be covered by oas3-examples-value-or-externalValue
+            continue;
+          }
+
+          // OpenAPI 3.2 renamed the schema-validated example field from `value` to
+          // `dataValue`, and carries the serialized (wire) form in `serializedValue`.
+          // Like `externalValue`, `serializedValue` is not validated against the Schema
+          // Object, so only `dataValue` (3.2) or `value` (3.0/3.1) is checked here.
+          if ('dataValue' in exampleValue) {
+            yield {
+              value: exampleValue.dataValue,
+              path: [...givenPath, field, exampleKey, 'dataValue'],
+            };
+
+            continue;
+          }
+
+          if (!('value' in exampleValue) || 'externalValue' in exampleValue) {
+            // Nothing to validate against the schema (e.g. a serializedValue- or
+            // externalValue-only example); presence is covered by
+            // oas3-examples-value-or-externalValue.
+            continue;
+          }
+
+          yield {
+            value: exampleValue.value,
+            path: [...givenPath, field, exampleKey, 'value'],
+          };
+
           continue;
         }
 
-        const targetPath = [...givenPath, field, exampleKey];
-
-        if (keyed) {
-          targetPath.push('value');
-        }
-
         yield {
-          value: keyed && isObject(exampleValue) ? exampleValue.value : exampleValue,
-          path: targetPath,
+          value: exampleValue,
+          path: [...givenPath, field, exampleKey],
         };
       }
 
@@ -186,7 +210,7 @@ function cleanSchema(schema: Record<string, unknown>): void {
  * Modifies 'schema' (and all its sub-schemas) to make all
  * readOnly or writeOnly properties optional.
  * In this context, "sub-schemas" refers to all schemas reachable from 'schema'
- * (e.g. properties, additionalProperties, allOf/anyOf/oneOf, not, items, etc.)
+ * (e.g. properties, additionalProperties, allOf/anyOf/oneOf, items, etc.), except "not" sub-schemas
  * @param schema the schema to be modified
  * @param readOnlyProperties make readOnly properties optional
  * @param writeOnlyProperties make writeOnly properties optional
@@ -196,7 +220,8 @@ function relaxRequired(
   readOnlyProperties: boolean,
   writeOnlyProperties: boolean,
 ): void {
-  if (readOnlyProperties || writeOnlyProperties)
+  if (readOnlyProperties || writeOnlyProperties) {
+    const notJsonPtrs: string[] = [];
     traverse(schema, {}, <traverse.Callback>((
       fragment,
       jsonPtr,
@@ -206,6 +231,21 @@ function relaxRequired(
       parent,
       propertyName,
     ) => {
+      // "not" schemas are negative constraints: relaxing their "required" would
+      // make them match (and therefore reject) documents they should not match.
+      // parentKeyword is "not" only for the keyword itself, not for a property named "not".
+      if (parentKeyword === 'not') {
+        notJsonPtrs.push(jsonPtr);
+        return;
+      }
+
+      if (
+        parentJsonPtr !== void 0 &&
+        notJsonPtrs.some(notJsonPtr => parentJsonPtr === notJsonPtr || parentJsonPtr.startsWith(`${notJsonPtr}/`))
+      ) {
+        return;
+      }
+
       if ((fragment.readOnly === true && readOnlyProperties) || (fragment.writeOnly === true && writeOnlyProperties)) {
         if (parentKeyword == 'properties' && parent && hasRequiredProperties(parent)) {
           parent.required = parent.required?.filter(p => p !== propertyName);
@@ -215,6 +255,7 @@ function relaxRequired(
         }
       }
     }));
+  }
 }
 
 export default createRulesetFunction<Record<string, unknown>, Options>(

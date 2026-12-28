@@ -549,4 +549,180 @@ testRule('oas3-valid-media-example', [
       },
     ],
   },
+
+  {
+    name: 'Keep required readOnly parameters inside "not" schemas on requests',
+    document: {
+      openapi: '3.0.3',
+      paths: {
+        '/foos': {
+          post: {
+            requestBody: {
+              content: {
+                'application/json': {
+                  schema: {
+                    $ref: '#/components/schemas/FooPrototype',
+                  },
+                  example: {
+                    name: 'my-foo',
+                  },
+                },
+              },
+            },
+            responses: {
+              '201': {
+                description: 'Created',
+                content: {
+                  'application/json': {
+                    schema: {
+                      $ref: '#/components/schemas/Foo',
+                    },
+                    example: {
+                      id: '1',
+                      name: 'my-foo',
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      components: {
+        schemas: {
+          FooID: {
+            type: 'object',
+            required: ['id'],
+            properties: {
+              id: {
+                type: 'string',
+                readOnly: true,
+              },
+            },
+          },
+          FooPrototype: {
+            type: 'object',
+            not: {
+              $ref: '#/components/schemas/FooID',
+            },
+            required: ['name'],
+            properties: {
+              name: {
+                type: 'string',
+              },
+            },
+          },
+          Foo: {
+            type: 'object',
+            required: ['id', 'name'],
+            properties: {
+              id: {
+                type: 'string',
+                readOnly: true,
+              },
+              name: {
+                type: 'string',
+              },
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+
+  {
+    name: 'OpenAPI 3.2: valid dataValue in examples',
+    document: {
+      openapi: '3.2.0',
+      content: {
+        xoxo: {
+          schema: {
+            type: 'string',
+          },
+          examples: {
+            test1: {
+              dataValue: 'doggie',
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+
+  {
+    name: 'OpenAPI 3.2: invalid dataValue in examples',
+    document: {
+      openapi: '3.2.0',
+      content: {
+        xoxo: {
+          schema: {
+            type: 'string',
+          },
+          examples: {
+            test1: {
+              dataValue: 123,
+            },
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        code: 'oas3-valid-media-example',
+        message: '"dataValue" property type must be string',
+        path: ['content', 'xoxo', 'examples', 'test1', 'dataValue'],
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+
+  {
+    name: 'OpenAPI 3.2: serializedValue is the wire form and is not validated against the schema',
+    document: {
+      openapi: '3.2.0',
+      content: {
+        xoxo: {
+          schema: {
+            type: 'integer',
+          },
+          examples: {
+            test1: {
+              serializedValue: 'not-an-integer',
+            },
+          },
+        },
+      },
+    },
+    errors: [],
+  },
+
+  {
+    name: 'OpenAPI 3.2: dataValue is validated even when serializedValue is also present',
+    document: {
+      openapi: '3.2.0',
+      content: {
+        xoxo: {
+          schema: {
+            type: 'string',
+          },
+          examples: {
+            test1: {
+              dataValue: 123,
+              serializedValue: '123',
+            },
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        code: 'oas3-valid-media-example',
+        message: '"dataValue" property type must be string',
+        path: ['content', 'xoxo', 'examples', 'test1', 'dataValue'],
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
 ]);

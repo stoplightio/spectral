@@ -1,6 +1,6 @@
 {
   "name": "@stoplight/spectral-ruleset-bundler",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "homepage": "https://github.com/stoplightio/spectral",
   "bugs": "https://github.com/stoplightio/spectral/issues",
   "author": "Stoplight <support@stoplight.io>",
@@ -38,7 +38,7 @@
     "@rollup/plugin-commonjs": "~22.0.2",
     "@stoplight/path": "1.3.2",
     "@stoplight/spectral-core": ">=1",
-    "@stoplight/spectral-formats": "^1.8.1",
+    "@stoplight/spectral-formats": "^1.9.0",
     "@stoplight/spectral-functions": ">=1",
     "@stoplight/spectral-parsers": ">=1",
     "@stoplight/spectral-ref-resolver": "^1.0.4",
@@ -56,6 +56,6 @@
     "@types/validate-npm-package-name": "^3.0.3",
     "fetch-mock": "^12.6.0",
     "memfs": "^3.5.3",
-    "prettier": "^2.4.1"
+    "prettier": "^3.0.0"
   }
 }
