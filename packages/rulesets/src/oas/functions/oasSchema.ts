@@ -50,6 +50,7 @@ export default createRulesetFunction<unknown, Options>(
         dialect = 'draft2020-12';
       }
     } else if (formats.has(oas3_0)) {
+      schema = dropUntypedNullable(schema);
       prepareResults = rewriteNullable.bind(null, schema);
     } else if (formats.has(oas2)) {
       const clonedSchema = JSON.parse(JSON.stringify(schema)) as typeof schema;
@@ -73,10 +74,29 @@ export default createRulesetFunction<unknown, Options>(
 
 const visitOAS2: traverse.Callback = schema => {
   if (schema['x-nullable'] === true) {
-    schema.nullable = true;
+    // "nullable" without "type" makes Ajv throw, see dropUntypedNullable
+    if (schema.type !== void 0) schema.nullable = true;
     delete schema['x-nullable'];
   }
 };
+
+const preparedSchemas = new WeakMap<SchemaObject, SchemaObject>();
+
+// OAS 3.0 allows "nullable" without "type" (it has no effect then), but Ajv refuses to compile such a schema.
+// The copy is reused, because compiled schemas are cached by the identity of the schema object.
+function dropUntypedNullable(schema: SchemaObject): SchemaObject {
+  let preparedSchema = preparedSchemas.get(schema);
+
+  if (preparedSchema === void 0) {
+    preparedSchema = JSON.parse(JSON.stringify(schema)) as SchemaObject;
+    traverse(preparedSchema, fragment => {
+      if (fragment.type === void 0) delete fragment.nullable;
+    });
+    preparedSchemas.set(schema, preparedSchema);
+  }
+
+  return preparedSchema;
+}
 
 function getSchemaProperty(schema: SchemaObject, schemaPath: string): unknown {
   const path = pointerToPath(schemaPath);
