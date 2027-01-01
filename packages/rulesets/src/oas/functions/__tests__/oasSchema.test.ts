@@ -57,6 +57,30 @@ describe('oasSchema', () => {
     });
   });
 
+  test('given OAS2, ignores x-nullable without type', () => {
+    const document = {
+      formats: new Set([oas2]),
+    };
+
+    const testSchema = {
+      type: 'object',
+      properties: {
+        foo: {
+          'x-nullable': true,
+          allOf: [{ type: 'number' }],
+        },
+      },
+    };
+
+    expect(runSchema({ foo: 2 }, testSchema, { document })).toEqual([]);
+    expect(runSchema({ foo: 'test' }, testSchema, { document })).toEqual([
+      {
+        message: '"foo" property type must be number',
+        path: ['foo'],
+      },
+    ]);
+  });
+
   describe('given OAS 3.0', () => {
     it('supports nullable', () => {
       const document = {
@@ -101,6 +125,69 @@ describe('oasSchema', () => {
           },
         },
       });
+    });
+
+    it.each([true, false])('ignores nullable: %s without type', nullable => {
+      const document = {
+        formats: new Set([oas3, oas3_0]),
+      };
+
+      const testSchema = {
+        nullable,
+        properties: {
+          foo: {
+            nullable,
+            allOf: [{ type: 'number' }],
+          },
+          bar: {
+            type: 'array',
+            items: {
+              nullable,
+              oneOf: [{ type: 'string', nullable: true }, { type: 'boolean' }],
+            },
+          },
+        },
+      };
+      const originalSchema = JSON.parse(JSON.stringify(testSchema)) as typeof testSchema;
+
+      expect(runSchema({ foo: 2, bar: ['test', null, true] }, testSchema, { document })).toEqual([]);
+      expect(runSchema({ foo: 'test' }, testSchema, { document })).toEqual([
+        {
+          message: '"foo" property type must be number',
+          path: ['foo'],
+        },
+      ]);
+      expect(runSchema({ foo: null }, testSchema, { document })).toEqual([
+        {
+          message: '"foo" property type must be number',
+          path: ['foo'],
+        },
+      ]);
+
+      expect(testSchema).toStrictEqual(originalSchema);
+    });
+
+    it('supports a property named nullable', () => {
+      const document = {
+        formats: new Set([oas3, oas3_0]),
+      };
+
+      const testSchema = {
+        nullable: true,
+        properties: {
+          nullable: {
+            type: 'boolean',
+          },
+        },
+      };
+
+      expect(runSchema({ nullable: true }, testSchema, { document })).toEqual([]);
+      expect(runSchema({ nullable: 2 }, testSchema, { document })).toEqual([
+        {
+          message: '"nullable" property type must be boolean',
+          path: ['nullable'],
+        },
+      ]);
     });
 
     it('supports booleanish exclusiveMinimum & exclusiveMaximum', () => {

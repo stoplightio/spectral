@@ -632,6 +632,69 @@ testRule('oas3-valid-media-example', [
   },
 
   {
+    name: 'nullable without type is ignored',
+    document: {
+      openapi: '3.0.3',
+      content: {
+        xoxo: {
+          schema: {
+            $ref: '#/components/schemas/NullableCat',
+          },
+          examples: {
+            valid: {
+              value: {
+                name: 'Puma',
+              },
+            },
+            invalid: {
+              value: {
+                name: 123,
+              },
+            },
+            empty: {
+              value: null,
+            },
+          },
+        },
+      },
+      components: {
+        schemas: {
+          Cat: {
+            type: 'object',
+            properties: {
+              name: {
+                type: 'string',
+              },
+            },
+          },
+          NullableCat: {
+            allOf: [
+              {
+                $ref: '#/components/schemas/Cat',
+              },
+            ],
+            nullable: true,
+          },
+        },
+      },
+    },
+    errors: [
+      {
+        code: 'oas3-valid-media-example',
+        message: '"name" property type must be string',
+        path: ['content', 'xoxo', 'examples', 'invalid', 'value', 'name'],
+        severity: DiagnosticSeverity.Error,
+      },
+      {
+        code: 'oas3-valid-media-example',
+        message: '"value" property type must be object',
+        path: ['content', 'xoxo', 'examples', 'empty', 'value'],
+        severity: DiagnosticSeverity.Error,
+      },
+    ],
+  },
+
+  {
     name: 'OpenAPI 3.2: valid dataValue in examples',
     document: {
       openapi: '3.2.0',
